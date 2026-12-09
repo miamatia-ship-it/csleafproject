@@ -610,6 +610,23 @@ function requirePlayingTurn() {
     return true;
 }
 
+function moveCardInHand(cardId, targetCardId) {
+
+    const player = game.players[game.currentPlayer];
+    const fromIndex = player.hand.findIndex(card => card.id === cardId);
+    const toIndex = player.hand.findIndex(card => card.id === targetCardId);
+
+    if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) {
+        return false;
+    }
+
+    const [card] = player.hand.splice(fromIndex, 1);
+    player.hand.splice(toIndex, 0, card);
+
+    renderHand();
+    return true;
+}
+
 
 function toggleCardSelection(cardId) {
 
@@ -1156,6 +1173,7 @@ function createCardElement(card, selectable = false) {
     if (selectable) {
 
         element.type = "button";
+        element.draggable = true;
 
         element.setAttribute(
             "aria-label",
@@ -1183,7 +1201,38 @@ function createCardElement(card, selectable = false) {
             if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
                 toggleCardSelection(card.id);
+            } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                event.preventDefault();
+                const direction = event.key === "ArrowLeft" ? -1 : 1;
+                const player = game.players[game.currentPlayer];
+                const currentIndex = player.hand.findIndex(
+                    item => item.id === card.id
+                );
+                const targetCard = player.hand[currentIndex + direction];
+
+                if (targetCard && moveCardInHand(card.id, targetCard.id)) {
+                    const movedElement = Array.from(
+                        $("player-hand").querySelectorAll(".card")
+                    ).find(item => item.dataset.cardId === card.id);
+                    movedElement.focus();
+                }
             }
+        });
+
+        element.addEventListener("dragstart", event => {
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", card.id);
+        });
+
+        element.addEventListener("dragover", event => {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = "move";
+        });
+
+        element.addEventListener("drop", event => {
+            event.preventDefault();
+            const draggedCardId = event.dataTransfer.getData("text/plain");
+            moveCardInHand(draggedCardId, card.id);
         });
     }
 

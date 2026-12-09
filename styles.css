@@ -499,7 +499,17 @@ p {
 }
 
 #active-player-area #player-hand .card {
-    cursor: pointer;
+    cursor: grab;
+}
+
+#active-player-area #player-hand .card:active {
+    cursor: grabbing;
+}
+
+#hand-instructions {
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 0.8rem;
 }
 
 
