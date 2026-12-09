@@ -4,7 +4,7 @@
 
 const CONFIG = {
     targetScore: 2100,
-    initialHandSize: 11,
+    initialHandSize: 15,
     stashSize: 11,
     numberOfDecks: 2,
     jokersPerDeck: 2,
