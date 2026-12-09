@@ -7,7 +7,7 @@ const CONFIG = {
     initialHandSize: 15,
     stashSize: 11,
     numberOfDecks: 2,
-    jokersPerDeck: 2,
+    jokersPerDeck: 30,
     minimumBuracoSize: 7,
 
     wildRanks: ["2"],
